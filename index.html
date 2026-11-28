@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medicine Cabinet · Admin Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261127">
+</head>
+
+<body data-view="login">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <div id="login" class="lgwrap"></div>
+
+  <div id="app" class="app">
+    <aside class="side" id="side" aria-label="Main navigation">
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#fff" />
+          <rect x="9" y="7" width="22" height="26" rx="5" fill="#DDF4E8" stroke="#176B4D" stroke-width="2" />
+          <path d="M9 20h22" stroke="#176B4D" stroke-width="2" />
+          <path d="M20 11v5M17.5 13.5h5" stroke="#176B4D" stroke-width="2" stroke-linecap="round" />
+          <circle cx="20" cy="26" r="2.6" fill="#35A875" />
+        </svg>
+        <span class="lbl">Medicine Cabinet<small>Admin dashboard</small></span>
+      </div>
+      <nav class="nav" id="nav" aria-label="Sections"></nav>
+    </aside>
+    <div class="scrim" id="scrim" data-act="close-nav"></div>
+
+    <div class="main">
+      <header class="top">
+        <button class="tbtn menu-btn" data-act="open-nav" aria-label="Open menu"></button>
+        <div class="gs" id="gs-wrap">
+          <span class="ic-l" id="gs-ic"></span>
+          <input id="gs" type="search" placeholder="Search users, households, medicines" aria-label="Global search"
+            autocomplete="off">
+          <span class="kbd" aria-hidden="true">/</span>
+          <div class="dd" id="gs-dd" hidden></div>
+        </div>
+        <span class="spacer"></span>
+        <span class="pvbar" id="pvbar" hidden></span>
+        <div class="pop">
+          <button class="tbtn" id="bell" data-dd="notif" aria-label="Notifications" aria-haspopup="true"></button>
+          <div class="dd" id="dd-notif" hidden></div>
+        </div>
+        <div class="pop">
+          <button class="prof" data-dd="prof" aria-haspopup="true" aria-label="Admin menu">
+            <span class="avatar sm av0" id="prof-av">LH</span>
+            <span class="tx"><b>Layla Hassan</b><small>Super admin</small></span>
+          </button>
+          <div class="dd" id="dd-prof" hidden></div>
+        </div>
+      </header>
+      <main id="page" class="content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <dialog id="dlg"></dialog>
+  <div id="toasts" aria-live="polite"></div>
+
+<script type="module" src="js/app.js?v=20261128-1"></script>  </body>
+
+</html>

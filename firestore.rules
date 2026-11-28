@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function adminDocument(uid) {
+      return /databases/$(database)/documents/admins/$(uid);
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && (
+          (exists(adminDocument(request.auth.uid))
+            && get(adminDocument(request.auth.uid)).data.active == true
+            && get(adminDocument(request.auth.uid)).data.role in ['admin', 'superAdmin'])
+          || (exists(/databases/$(database)/documents/adminss/$(request.auth.uid))
+            && get(/databases/$(database)/documents/adminss/$(request.auth.uid)).data.active == true
+            && get(/databases/$(database)/documents/adminss/$(request.auth.uid)).data.role in ['admin', 'superAdmin'])
+        );
+    }
+
+    function userDocument(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function isActiveUser() {
+      return signedIn()
+        && (!exists(userDocument(request.auth.uid))
+          || get(userDocument(request.auth.uid)).data.status != 'suspended');
+    }
+
+    function isHouseholdMember(householdId) {
+      return isAdmin()
+        || (isActiveUser()
+          && exists(/databases/$(database)/documents/households/$(householdId)/members/$(request.auth.uid)));
+    }
+
+    function isHouseholdOwner(householdId) {
+      return isAdmin()
+        || (isActiveUser()
+          && exists(/databases/$(database)/documents/households/$(householdId)/members/$(request.auth.uid))
+          && get(/databases/$(database)/documents/households/$(householdId)/members/$(request.auth.uid)).data.role == 'owner');
+    }
+
+    match /admins/{adminId} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == adminId);
+      allow create, delete: if false;
+      allow update: if signedIn()
+        && request.auth.uid == adminId
+        && isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'phone', 'photoUrl', 'preferences', 'updatedAt']);
+    }
+
+    match /adminSettings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAdmin()
+        || (isActiveUser() && (request.auth.uid == userId
+          || (resource.data.householdId != null
+            && isHouseholdMember(resource.data.householdId))));
+      allow create: if isAdmin()
+        || (isActiveUser()
+          && request.auth.uid == userId
+          && request.resource.data.status != 'suspended');
+      allow update: if isAdmin()
+        || (isActiveUser()
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['name', 'phone', 'photoUrl', 'householdId', 'updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    match /households/{householdId} {
+      allow read: if isHouseholdMember(householdId);
+      allow create: if isActiveUser()
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isAdmin()
+        || (isHouseholdOwner(householdId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt']));
+      allow delete: if isAdmin();
+
+      match /members/{memberId} {
+        allow read: if isHouseholdMember(householdId);
+        allow create: if isAdmin()
+          || (isActiveUser()
+            && request.auth.uid == memberId
+            && (request.resource.data.role == 'member'
+              || (request.resource.data.role == 'owner'
+                && get(/databases/$(database)/documents/households/$(householdId)).data.createdBy == request.auth.uid)))
+          || isHouseholdOwner(householdId);
+        allow update: if isAdmin()
+          || (isActiveUser()
+            && request.auth.uid == memberId
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['name', 'email', 'photoUrl']))
+          || isHouseholdOwner(householdId);
+        allow delete: if isAdmin()
+          || (isActiveUser() && request.auth.uid == memberId)
+          || isHouseholdOwner(householdId);
+      }
+
+      match /medicines/{medicineId} {
+        allow read, write: if isHouseholdMember(householdId);
+      }
+
+      match /schedules/{scheduleId} {
+        allow read, write: if isHouseholdMember(householdId);
+      }
+
+      match /alerts/{alertId} {
+        allow read: if isHouseholdMember(householdId);
+        allow write: if isAdmin();
+      }
+    }
+
+    match /{path=**}/medicines/{medicineId} {
+      allow read: if isAdmin();
+    }
+    match /{path=**}/members/{memberId} {
+      allow read: if isAdmin();
+    }
+    match /{path=**}/schedules/{scheduleId} {
+      allow read: if isAdmin();
+    }
+    match /{path=**}/alerts/{alertId} {
+      allow read: if isAdmin();
+    }
+  }
+}
