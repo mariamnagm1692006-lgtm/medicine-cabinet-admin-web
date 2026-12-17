@@ -1,0 +1,1 @@
+export const adminWorkerUrl = "https://medicine-cabinet-admin-api.mariam-med-cabinet-886d5.workers.dev";

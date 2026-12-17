@@ -1,4 +1,5 @@
-import { db } from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js";
+import { adminWorkerUrl } from "./cloudflare-config.js";
 import {
     collection,
     collectionGroup,
@@ -15,7 +16,6 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 import {
     deleteHousehold as deleteHouseholdCallable,
-    deleteUserAccount as deleteUserAccountCallable,
     refreshMedicineAlerts as refreshMedicineAlertsCallable,
     setUserStatus as setUserStatusCallable
 } from "./callables.js";
@@ -374,8 +374,24 @@ export async function setUserStatus(uid, suspended) {
 }
 
 export async function deleteUserAccount(uid) {
-    const call = deleteUserAccountCallable({ uid });
-    return call.then(result => result.data);
+  if (!adminWorkerUrl) {
+    throw new Error("Cloudflare deletion is not configured yet. Follow the Cloudflare setup steps in README.md.");
+  }
+  const user = auth.currentUser;
+  if (!user) throw new Error("Your admin session has expired. Sign in again.");
+
+  const idToken = await user.getIdToken();
+  const response = await fetch(`${adminWorkerUrl.replace(/\/+$/, "")}/delete-user`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${idToken}`,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ uid })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "The user could not be deleted.");
+  return result;
 }
 
 export async function initializeMedicineAlerts() {

@@ -13,6 +13,7 @@ const firebaseConfig = {
   appId: "1:1040809661139:web:95a33193b547662e2dfa26",
   measurementId: "G-VSJ456LLXQ"
 };
+export const adminWorkerUrl = "https://medicine-cabinet-admin-api.mariam-med-cabinet-886d5.workers.dev";
 
 const app = initializeApp(firebaseConfig);
 

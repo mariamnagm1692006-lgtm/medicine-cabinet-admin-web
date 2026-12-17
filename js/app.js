@@ -561,7 +561,7 @@ async function updateAuthenticatedPassword(currentPassword, newPassword) {
       const sus = u.status === 'suspended';
       return `<tr><td><a class="who" href="#/users/${u.id}">${avatar(u)}<span><b>${esc(u.name)}</b><small>${u.role === 'owner' ? 'Household owner' : u.role ? 'Member' : 'No household'}</small></span></a></td>
   <td>${esc(u.email)}</td><td>${u.hh ? `<a href="#/households/${u.hh}">${esc(hhName(u.hh))}</a>` : '<span class="muted">—</span>'}</td><td>${badge(u.status)}</td><td>${fmtD(u.reg)}</td>
-  <td class="r"><div class="acts"><a class="ib" href="#/users/${u.id}" title="View details" aria-label="View ${esc(u.name)}">${icon('eye', 17)}</a><button class="ib" data-act="edit-user" data-id="${u.id}" title="Edit" aria-label="Edit ${esc(u.name)}">${icon('edit', 17)}</button><button class="ib" data-act="toggle-user" data-id="${u.id}" title="${sus ? 'Activate' : 'Suspend'}" aria-label="${sus ? 'Activate' : 'Suspend'} ${esc(u.name)}" ${serverFunctionActionAttrs()}>${icon(sus ? 'checkc' : 'ban', 17)}</button><button class="ib dng" data-act="del-user" data-id="${u.id}" title="Delete" aria-label="Delete ${esc(u.name)}" ${serverFunctionActionAttrs()}>${icon('trash', 17)}</button></div></td></tr>`;
+  <td class="r"><div class="acts"><a class="ib" href="#/users/${u.id}" title="View details" aria-label="View ${esc(u.name)}">${icon('eye', 17)}</a><button class="ib" data-act="edit-user" data-id="${u.id}" title="Edit" aria-label="Edit ${esc(u.name)}">${icon('edit', 17)}</button><button class="ib" data-act="toggle-user" data-id="${u.id}" title="${sus ? 'Activate' : 'Suspend'}" aria-label="${sus ? 'Activate' : 'Suspend'} ${esc(u.name)}" ${serverFunctionActionAttrs()}>${icon(sus ? 'checkc' : 'ban', 17)}</button><button class="ib dng" data-act="del-user" data-id="${u.id}" title="Delete" aria-label="Delete ${esc(u.name)}">${icon('trash', 17)}</button></div></td></tr>`;
     }
     function renderUsers() {
       const s = ui.users, q = s.q.trim().toLowerCase(), m = $('#m-users');
@@ -590,7 +590,7 @@ async function updateAuthenticatedPassword(currentPassword, newPassword) {
       const kv = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
       return {
         head: `${backLink('#/users', 'All users')}<div class="card hero" style="margin-bottom:18px">${avatar(u, 'lg')}<div class="info"><h2>${esc(u.name)}</h2><p class="muted">${esc(u.email)}</p><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${badge(u.status)}${u.role === 'owner' ? badge('owner') : ''}</div></div>
-      <div class="ph-a"><button class="btn" data-act="edit-user" data-id="${u.id}">${icon('edit', 16)}Edit</button><button class="btn" data-act="toggle-user" data-id="${u.id}" ${serverFunctionActionAttrs()}>${icon(sus ? 'checkc' : 'ban', 16)}${sus ? 'Activate account' : 'Suspend account'}</button><button class="btn danger" data-act="del-user" data-id="${u.id}" ${serverFunctionActionAttrs()}>${icon('trash', 16)}Delete</button></div></div>`,
+      <div class="ph-a"><button class="btn" data-act="edit-user" data-id="${u.id}">${icon('edit', 16)}Edit</button><button class="btn" data-act="toggle-user" data-id="${u.id}" ${serverFunctionActionAttrs()}>${icon(sus ? 'checkc' : 'ban', 16)}${sus ? 'Activate account' : 'Suspend account'}</button><button class="btn danger" data-act="del-user" data-id="${u.id}">${icon('trash', 16)}Delete</button></div></div>`,
         body: `<div class="tiles">${statusTiles(meds).replace('Medicines</small>', 'Household medicines</small>')}</div>
     <div data-tabs>${tabsHTML([['info', 'User information'], ['household', 'Household'], ['meds', 'Related medicines', meds.length]], tab)}
       <section data-panel="info" ${tab !== 'info' ? 'hidden' : ''} class="card"><div class="card-b"><dl class="kv">
@@ -1373,7 +1373,7 @@ async function updateAuthenticatedPassword(currentPassword, newPassword) {
         } catch (error) {
           if (generation !== authGeneration) return;
           serverFunctionsReady = false;
-          serverFunctionsWarning = 'Limited mode: account/household deletion and automatic alerts require Cloud Functions on the Firebase paid plan.';
+          serverFunctionsWarning = 'Limited mode: account suspension and automatic alerts require Cloud Functions. User deletion uses the separate Cloudflare service.';
           console.warn('Cloud Functions could not be reached; opening the dashboard in limited mode.', error);
         }
         if (functionsResponded && needsAlertInitialization) {
